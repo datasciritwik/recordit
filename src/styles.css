@@ -281,9 +281,15 @@ body {
   gap: 20px;
 }
 
+.right-panel,
 .recordings-panel {
   flex: 1;
   background: rgba(12, 15, 26, 0.4);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px 24px;
+  position: relative;
 }
 
 /* Section styling */
@@ -1015,3 +1021,800 @@ select:focus {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
 }
+
+/* ============================================
+   PANEL NAV & TAB SWITCHER
+   ============================================ */
+.panel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--glass-border);
+  flex-shrink: 0;
+}
+
+.panel-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-input);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+}
+
+.panel-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  position: relative;
+}
+
+.panel-tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.panel-tab-btn.active {
+  background: var(--accent-blue);
+  color: white;
+  box-shadow: 0 2px 10px var(--accent-blue-glow);
+}
+
+.panel-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompter-active-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: var(--accent-red);
+  color: white;
+  padding: 1px 5px;
+  border-radius: 4px;
+  animation: live-glow 1.2s ease-in-out infinite alternate;
+}
+
+/* Tab Panes */
+.tab-pane {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-pane.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-pane#tab-content-library {
+  overflow-y: auto;
+}
+
+/* ============================================
+   TELEPROMPTER STUDIO — SCRIPT EDITOR
+   ============================================ */
+.prompter-editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.prompter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.prompter-title-area h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text-primary);
+}
+
+.prompter-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Script Statistics Bar */
+.script-stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  font-size: 12px;
+}
+
+.stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.stat-chip.highlight {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: var(--accent-blue);
+}
+
+.stat-chip.highlight .stat-num {
+  color: var(--accent-blue);
+}
+
+/* Editor Action Toolbar */
+.script-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.script-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.autosave-tag {
+  font-size: 11px;
+  color: var(--accent-teal);
+  background: rgba(16, 185, 129, 0.1);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  transition: var(--transition);
+}
+
+/* Sample Scripts Dropdown */
+.sample-scripts-dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 220px;
+  background: rgba(20, 25, 45, 0.95);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-light);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 50;
+  box-shadow: var(--shadow-lg);
+}
+
+.dropdown-menu.show {
+  display: flex;
+  animation: dropdown-fade 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdown-fade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.dropdown-item:hover {
+  background: var(--accent-blue);
+  color: white;
+}
+
+/* Main Textarea Wrapper */
+.script-editor-wrapper {
+  flex: 1;
+  min-height: 180px;
+  display: flex;
+}
+
+#prompter-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  background: var(--bg-input);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.6;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  resize: vertical;
+  outline: none;
+  transition: var(--transition);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+#prompter-textarea:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px var(--accent-blue-glow), inset 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+#prompter-textarea::placeholder {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Prompter Settings Panel */
+.prompter-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+
+.prompter-settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 14px;
+}
+
+@media (max-width: 820px) {
+  .prompter-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.setting-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.setting-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setting-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+}
+
+.setting-value-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-blue);
+  background: rgba(59, 130, 246, 0.12);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.setting-slider {
+  width: 100%;
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.toggles-card {
+  gap: 6px;
+}
+
+.toggle-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.prompter-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.prompter-checkbox-label input {
+  display: none;
+}
+
+.custom-chk {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--glass-border-light);
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.prompter-checkbox-label input:checked + .custom-chk {
+  background: var(--accent-teal);
+  border-color: var(--accent-teal);
+}
+
+.prompter-checkbox-label input:checked + .custom-chk::after {
+  content: '';
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+
+.prompter-checkbox-label.highlight {
+  color: var(--text-primary);
+}
+
+.prompter-checkbox-label.highlight input:checked + .custom-chk {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+/* Launch Action Bar */
+.prompter-launch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.prompter-shortcuts-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prompter-shortcuts-hint kbd {
+  background: var(--bg-input);
+  border: 1px solid var(--glass-border-light);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.btn-prompter-launch {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px var(--accent-blue-glow);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-prompter-launch:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45);
+}
+
+/* ============================================
+   TELEPROMPTER STUDIO — LIVE PROMPTER VIEW
+   ============================================ */
+.prompter-display-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.prompter-viewport-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, rgba(18, 24, 44, 0.7) 0%, rgba(8, 10, 18, 0.98) 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Vignette Top & Bottom Fade Masks */
+.prompter-vignette-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  background: linear-gradient(to bottom, rgba(8, 10, 18, 0.95) 0%, rgba(8, 10, 18, 0) 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.prompter-vignette-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  background: linear-gradient(to top, rgba(8, 10, 18, 0.95) 0%, rgba(8, 10, 18, 0) 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Eye-Line Focus Guide Band */
+.prompter-focus-guide {
+  position: absolute;
+  top: 36%;
+  left: 0;
+  right: 0;
+  height: 60px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 8;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.12) 50%, rgba(59, 130, 246, 0.08) 100%);
+  border-top: 1px dashed rgba(59, 130, 246, 0.35);
+  border-bottom: 1px dashed rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 25px rgba(59, 130, 246, 0.15);
+  transition: opacity 0.25s ease;
+}
+
+.prompter-focus-guide.hidden {
+  opacity: 0;
+}
+
+.guide-line {
+  flex: 1;
+  height: 1px;
+}
+
+.guide-marker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 20, 36, 0.85);
+  backdrop-filter: blur(8px);
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: var(--accent-blue);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  margin-right: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Auto-Scroller & Text */
+.prompter-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: scroll;
+  scroll-behavior: auto;
+  padding: 0 40px;
+  z-index: 5;
+  user-select: none;
+  scrollbar-width: thin;
+}
+
+.prompter-scroll-padding.top {
+  height: 35vh;
+}
+
+.prompter-scroll-padding.bottom {
+  height: 50vh;
+}
+
+.prompter-text {
+  font-size: 32px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: #f8fafc;
+  text-align: center;
+  letter-spacing: -0.2px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  transition: font-size 0.15s ease;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.prompter-text.mirrored {
+  transform: scaleX(-1);
+}
+
+.prompter-text.align-left {
+  text-align: left;
+}
+
+/* 3-2-1 Countdown Overlay */
+.prompter-countdown-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 20, 0.85);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 30;
+}
+
+.countdown-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 130, 246, 0.15);
+  box-shadow: 0 0 30px var(--accent-blue-glow);
+  animation: countdown-pulse 1s ease-in-out infinite;
+}
+
+#countdown-number {
+  font-size: 48px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  color: white;
+}
+
+.countdown-tip {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+@keyframes countdown-pulse {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 45px var(--accent-blue-glow); }
+  100% { transform: scale(0.9); opacity: 0.8; }
+}
+
+/* Floating Control HUD */
+.prompter-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(16, 20, 36, 0.9);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-light);
+  border-radius: var(--radius-lg);
+  margin-top: 10px;
+  box-shadow: var(--shadow-lg);
+  z-index: 20;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.hud-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--glass-border-light);
+  transform: scale(1.05);
+}
+
+.hud-btn-primary {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: white;
+  width: 42px;
+  height: 36px;
+  box-shadow: 0 2px 10px var(--accent-blue-glow);
+}
+
+.hud-btn-primary:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.hud-btn-icon.active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+.hud-adjusters {
+  background: var(--bg-input);
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+}
+
+.hud-adjuster-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-adjuster-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.6px;
+}
+
+.hud-stepper {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+
+.stepper-btn {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.stepper-btn:hover {
+  background: var(--accent-blue);
+  color: white;
+}
+
+.stepper-val {
+  min-width: 28px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 0 4px;
+}
+
+.hud-progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 110px;
+}
+
+.hud-progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-teal) 100%);
+  transition: width 0.1s linear;
+}
+
+.hud-time-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Floating Eye-Level HUD Overlay Mode */
+.app-main.has-floating-prompter #prompter-display-view {
+  position: fixed;
+  top: 56px;
+  left: 20px;
+  right: 20px;
+  height: 300px;
+  z-index: 100;
+  background: rgba(10, 14, 26, 0.92);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(59, 130, 246, 0.2);
+  animation: float-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(-15px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
