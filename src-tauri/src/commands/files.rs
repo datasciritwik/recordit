@@ -15,8 +15,8 @@ pub struct RecordingFile {
 
 #[tauri::command]
 pub fn list_recordings(state: tauri::State<AppState>) -> Result<String, String> {
-    let folder = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?;
-    let path = Path::new(&*folder);
+    let folder = state.effective_folder()?;
+    let path = Path::new(&folder);
 
     if !path.exists() {
         return Ok(json!({"success": true, "data": []}).to_string());
@@ -116,6 +116,8 @@ pub fn set_recordings_folder(path: String, state: tauri::State<AppState>) -> Res
 
     let mut folder = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?;
     *folder = path;
+    // Projects live inside the base folder, so changing it resets the active project.
+    *state.active_project.lock().map_err(|_| "Mutex error".to_string())? = None;
     Ok(json!({"success": true}).to_string())
 }
 
@@ -123,4 +125,65 @@ pub fn set_recordings_folder(path: String, state: tauri::State<AppState>) -> Res
 pub fn get_recordings_folder(state: tauri::State<AppState>) -> Result<String, String> {
     let folder = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?;
     Ok(json!({"success": true, "data": folder.clone()}).to_string())
+}
+
+// ============================================
+// Projects: subfolders of the recordings folder
+// ============================================
+
+fn sanitize_project_name(name: &str) -> Result<String, String> {
+    let clean: String = name
+        .trim()
+        .chars()
+        .filter(|c| !matches!(c, '/' | '\\' | ':' | '\0'))
+        .collect();
+    let clean = clean.trim().trim_start_matches('.').to_string();
+    if clean.is_empty() {
+        return Err("Project name is empty or invalid".to_string());
+    }
+    Ok(clean)
+}
+
+#[tauri::command]
+pub fn list_projects(state: tauri::State<AppState>) -> Result<String, String> {
+    let base = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?.clone();
+    let active = state.active_project.lock().map_err(|_| "Mutex error".to_string())?.clone();
+    let mut projects: Vec<String> = fs::read_dir(&base)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|e| e.path().is_dir())
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .filter(|n| !n.starts_with('.'))
+                .collect()
+        })
+        .unwrap_or_default();
+    projects.sort_by_key(|n| n.to_lowercase());
+    Ok(json!({"success": true, "data": {"projects": projects, "active": active}}).to_string())
+}
+
+#[tauri::command]
+pub fn create_project(name: String, state: tauri::State<AppState>) -> Result<String, String> {
+    let name = sanitize_project_name(&name)?;
+    let base = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?.clone();
+    fs::create_dir_all(Path::new(&base).join(&name)).map_err(|e| e.to_string())?;
+    *state.active_project.lock().map_err(|_| "Mutex error".to_string())? = Some(name.clone());
+    Ok(json!({"success": true, "data": name}).to_string())
+}
+
+/// Pass an empty name to go back to the default (base) folder.
+#[tauri::command]
+pub fn set_active_project(name: String, state: tauri::State<AppState>) -> Result<String, String> {
+    let value = if name.trim().is_empty() {
+        None
+    } else {
+        let name = sanitize_project_name(&name)?;
+        let base = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?.clone();
+        if !Path::new(&base).join(&name).is_dir() {
+            return Err(format!("Project not found: {}", name));
+        }
+        Some(name)
+    };
+    *state.active_project.lock().map_err(|_| "Mutex error".to_string())? = value;
+    Ok(json!({"success": true, "data": state.effective_folder()?}).to_string())
 }

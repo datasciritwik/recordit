@@ -114,6 +114,8 @@ const elements = {
   folderPath: $('#folder-path'),
   btnChangeFolder: $('#btn-change-folder'),
   btnOpenFolder: $('#btn-open-folder'),
+  projectSelect: $('#project-select'),
+  btnNewProject: $('#btn-new-project'),
   searchInput: $('#search-input'),
   searchClear: $('#search-clear'),
   statusMessage: $('#status-message'),
@@ -219,6 +221,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadEffects();
     await loadRecordings();
     await loadFolder();
+    await loadProjects();
+    // Effects (Background, Portrait, Studio Light...) are changed from the macOS menu-bar
+    // Video Effects dropdown; poll so the panel reflects those changes live.
+    setInterval(() => { if (!document.hidden) loadEffects(); }, 2000);
   } catch (err) {
     console.error('Init error:', err);
     setStatus('Initialization error: ' + err, true);
@@ -238,6 +244,13 @@ function invoke(cmd, args) {
 // Event Listeners
 // ============================================
 function setupEventListeners() {
+  if (elements.projectSelect) {
+    elements.projectSelect.addEventListener('change', (e) => selectProject(e.target.value));
+  }
+  if (elements.btnNewProject) {
+    elements.btnNewProject.addEventListener('click', createProject);
+  }
+
   // Mode toggle
   $$('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -508,6 +521,7 @@ function updateTimer() {
 // ============================================
 // Camera Effects
 // ============================================
+let lastEffectsSig = null;
 async function loadEffects() {
   try {
     const resultStr = await invoke('get_effects');
@@ -519,6 +533,10 @@ async function loadEffects() {
     }
 
     const effects = data.data || [];
+    // Skip re-rendering when nothing changed (this runs on a timer to catch menu-bar changes).
+    const sig = JSON.stringify(effects);
+    if (sig === lastEffectsSig) return;
+    lastEffectsSig = sig;
     if (effects.length === 0) {
       elements.effectsList.innerHTML = '<p class="empty-desc" style="padding:10px;text-align:center;">No hardware effects found</p>';
       return;
@@ -726,6 +744,59 @@ function startRename(item, rec) {
 }
 
 // ============================================
+// Projects
+// ============================================
+async function loadProjects() {
+  try {
+    const resultStr = await invoke('list_projects');
+    const data = typeof resultStr === 'string' ? JSON.parse(resultStr) : resultStr;
+    if (!data || !data.success || !elements.projectSelect) return;
+    const { projects, active } = data.data;
+    elements.projectSelect.innerHTML = '';
+    const def = document.createElement('option');
+    def.value = '';
+    def.textContent = 'Default folder';
+    elements.projectSelect.appendChild(def);
+    projects.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      elements.projectSelect.appendChild(opt);
+    });
+    elements.projectSelect.value = active || '';
+  } catch (err) {
+    console.error('Projects error:', err);
+  }
+}
+
+async function selectProject(name) {
+  try {
+    const resultStr = await invoke('set_active_project', { name });
+    const data = typeof resultStr === 'string' ? JSON.parse(resultStr) : resultStr;
+    if (data && data.success) {
+      elements.folderPath.textContent = data.data.replace(/^\/Users\/[^/]+/, '~');
+      elements.folderPath.title = data.data;
+    }
+    setStatus(name ? `Recording into project: ${name}` : 'Recording into default folder');
+    await loadRecordings();
+  } catch (err) {
+    setStatus('Project error: ' + err, true);
+  }
+}
+
+async function createProject() {
+  const name = prompt('New project name:');
+  if (!name || !name.trim()) return;
+  try {
+    await invoke('create_project', { name });
+    await loadProjects();
+    await selectProject(elements.projectSelect.value);
+  } catch (err) {
+    setStatus('Create project error: ' + err, true);
+  }
+}
+
+// ============================================
 // Folder Management
 // ============================================
 async function loadFolder() {
@@ -749,6 +820,7 @@ async function changeFolder() {
       await invoke('set_recordings_folder', { path: path });
       setStatus('Recordings directory updated');
       await loadFolder();
+      await loadProjects();
       await loadRecordings();
     }
   } catch (err) {

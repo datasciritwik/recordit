@@ -6,7 +6,7 @@ use crate::ffi;
 
 #[tauri::command]
 pub fn start_recording(mode: String, state: tauri::State<AppState>) -> Result<String, String> {
-    let folder = state.recordings_folder.lock().map_err(|_| "Mutex error".to_string())?;
+    let folder = state.effective_folder()?;
     let timestamp = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
 
     let (ext, is_video) = if mode == "audio" {

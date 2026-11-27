@@ -57,6 +57,18 @@ public class EffectsManager {
             ))
         }
         
+        // Backgrounds (macOS 15+, chosen from the menu-bar Video Effects dropdown)
+        if #available(macOS 15.0, *) {
+            let enabled = AVCaptureDevice.isBackgroundReplacementEnabled
+            let active = defaultVideoDevice?.isBackgroundReplacementActive ?? false
+            let supported = defaultVideoDevice?.formats.contains { $0.isBackgroundReplacementSupported } ?? false
+            effects.append(EffectState(
+                id: "background", name: "Background",
+                supported: supported, enabled: enabled, active: active,
+                canToggle: false
+            ))
+        }
+
         // Reactions (class property)
         if #available(macOS 14.0, *) {
             let enabled = AVCaptureDevice.reactionEffectsEnabled

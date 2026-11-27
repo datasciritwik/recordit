@@ -38,6 +38,9 @@ pub fn run() {
             commands::files::reveal_in_finder,
             commands::files::set_recordings_folder,
             commands::files::get_recordings_folder,
+            commands::files::list_projects,
+            commands::files::create_project,
+            commands::files::set_active_project,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

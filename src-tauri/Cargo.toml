@@ -22,3 +22,15 @@ swift-rs = { version = "1.0" }
 chrono = "0.4"
 dirs = "6"
 open = "5"
+
+# macOS 27 toolchain workarounds:
+# - stripped proc-macro dylibs fail to load ("mis-aligned LINKEDIT string pool"), so don't strip.
+# - swift-rs builds the Swift package in "release" when DEBUG is false, and the optimised
+#   SwiftRs runtime hides retain_object/release_object. Keeping line tables sets DEBUG=true,
+#   so the Swift side is built in its working debug configuration.
+[profile.release]
+debug = "line-tables-only"
+strip = "none"
+
+[profile.release.build-override]
+strip = "none"

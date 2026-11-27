@@ -85,6 +85,26 @@
           </div>
         </div>
 
+        <!-- Project (recordings go into the selected project's folder) -->
+        <div class="section" id="project-section">
+          <div class="section-title">
+            <span>PROJECT</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="select-wrapper" style="flex:1;">
+              <div class="select-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                </svg>
+              </div>
+              <select id="project-select">
+                <option value="">Default folder</option>
+              </select>
+            </div>
+            <button id="btn-new-project" class="btn btn-glass btn-sm" title="Create a new project">+ New</button>
+          </div>
+        </div>
+
         <!-- Input Devices Card Group -->
         <div class="section" id="camera-section">
           <div class="section-title">

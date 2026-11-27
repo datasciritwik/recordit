@@ -28,6 +28,37 @@ public class CameraManager: NSObject, AVCaptureFileOutputRecordingDelegate {
         super.init()
     }
     
+    /// macOS system video effects (Backgrounds, Portrait, Studio Light) chosen from the
+    /// menu-bar Video Effects dropdown only render when the device's active format supports
+    /// them. `sessionPreset = .high` can pick a format that doesn't, so the background change
+    /// never shows up in recordings. Pick the best format that supports the effects instead.
+    private func applyEffectsCapableFormat(to device: AVCaptureDevice) {
+        func supportsEffects(_ f: AVCaptureDevice.Format) -> Int {
+            var score = 0
+            if #available(macOS 15.0, *), f.isBackgroundReplacementSupported { score += 4 }
+            if f.isPortraitEffectSupported { score += 2 }
+            if #available(macOS 13.0, *), f.isStudioLightSupported { score += 1 }
+            return score
+        }
+        func pixels(_ f: AVCaptureDevice.Format) -> Int32 {
+            let d = CMVideoFormatDescriptionGetDimensions(f.formatDescription)
+            return d.width * d.height
+        }
+        let current = supportsEffects(device.activeFormat)
+        guard let best = device.formats.max(by: { a, b in
+            let sa = supportsEffects(a), sb = supportsEffects(b)
+            return sa != sb ? sa < sb : pixels(a) < pixels(b)
+        }), supportsEffects(best) > current else { return }
+        do {
+            try device.lockForConfiguration()
+            device.activeFormat = best
+            device.unlockForConfiguration()
+            print("[RecordIt] Switched to effects-capable format: \(best)")
+        } catch {
+            print("[RecordIt] Could not set effects-capable format: \(error.localizedDescription)")
+        }
+    }
+
     public func setupSessionAsync() {
         sessionQueue.async {
             guard !self.isSessionConfigured else { return }
@@ -45,6 +76,7 @@ public class CameraManager: NSObject, AVCaptureFileOutputRecordingDelegate {
                     if self.captureSession.canAddInput(videoDeviceInput) {
                         self.captureSession.addInput(videoDeviceInput)
                         self.videoInput = videoDeviceInput
+                        self.applyEffectsCapableFormat(to: videoDevice)
                     }
                 }
             }
@@ -103,6 +135,7 @@ public class CameraManager: NSObject, AVCaptureFileOutputRecordingDelegate {
                     self.captureSession.addInput(newInput)
                     self.videoInput = newInput
                     self.currentVideoDevice = device
+                    self.applyEffectsCapableFormat(to: device)
                 } else if let oldInput = self.videoInput {
                     // Rollback
                     self.captureSession.addInput(oldInput)
@@ -171,6 +204,7 @@ public class CameraManager: NSObject, AVCaptureFileOutputRecordingDelegate {
                         if self.captureSession.canAddInput(input) {
                             self.captureSession.addInput(input)
                             self.videoInput = input
+                            self.applyEffectsCapableFormat(to: device)
                         }
                         self.captureSession.commitConfiguration()
                     }
@@ -221,6 +255,7 @@ public class CameraManager: NSObject, AVCaptureFileOutputRecordingDelegate {
                     if self.captureSession.canAddInput(input) {
                         self.captureSession.addInput(input)
                         self.videoInput = input
+                        self.applyEffectsCapableFormat(to: device)
                     }
                     self.captureSession.commitConfiguration()
                 }
